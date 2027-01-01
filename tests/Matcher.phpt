@@ -6,6 +6,7 @@ require_once __DIR__ . "/../vendor/autoload.php";
 use Tester\Assert;
 use Atrox\Matcher;
 use Atrox\MatcherContext;
+use Atrox\CssMatcherContext;
 
 Tester\Environment::setup();
 
@@ -90,7 +91,7 @@ $m = Matcher::multi('//div[@class="article"]', array(
 	'date' => Matcher::single('.//span[@class="date"]')
 		->regex('~published: (.*)~')
 		->first()
-		->map('strtotime'),
+		->map(function ($date) { return strtotime((string) $date); }),
 ))->fromHtml();
 
 Assert::same(array(
@@ -401,6 +402,28 @@ $m = Matcher::multi('//atom:entry/atom:title')->fromXml(new MatcherContext(
 ));
 
 Assert::same(array('Atom-Powered Robots Run Amok'), $m($atomXml));
+
+
+
+// withContext on a matcher applied directly to DOM document
+
+$m = Matcher::single('//h1')->withContext(new MatcherContext(null));
+Assert::same('title', $m(Matcher::loadHTML($html)));
+
+
+// CSS selectors
+
+$m = Matcher::multi('div.article', array(
+	'title' => 'h2',
+	'tags'  => Matcher::multi('span.tag'),
+))->fromHtml(new CssMatcherContext);
+
+Assert::same(array(
+	array('title' => 'article1', 'tags' => array('tag1', 'tag2', 'tag3')),
+	array('title' => 'article2', 'tags' => array('tag4')),
+	array('title' => 'article3', 'tags' => array('tag5', 'tag6')),
+	array('title' => 'article4', 'tags' => array()),
+), $m($html));
 
 
 

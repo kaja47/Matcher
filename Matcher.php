@@ -171,7 +171,7 @@ class Matcher {
 
   function withContext(MatcherContext $context) {
     $self = $this->f;
-    return new Matcher(function ($node, $_) use ($self, $context) { // outer extractor passed as argument is thrown away
+    return new Matcher(function ($node, $_ = null) use ($self, $context) { // outer extractor passed as argument is thrown away
       return $self($node, $context);
     });
   }
@@ -258,7 +258,7 @@ class Matcher {
   /** Creates the default MatcherContext in case nothing is passed as an
     * argument. This can happen when current matcher is the top level matcher.
     * @internal */
-  static function inventContext(MatcherContext $context = null) {
+  static function inventContext(?MatcherContext $context = null) {
     return ($context === null) ? new MatcherContext(null) : $context;
   }
 
@@ -312,7 +312,11 @@ class Matcher {
   private static function _extractPaths($node, $paths, $context) {
     $return = array();
 
-    foreach ($paths as $key => $val) {
+    // since PHP 7.2 integer keys of an array cast to object are converted to
+    // strings, casting it back to array restores them
+    $pathList = ($paths instanceof \stdClass) ? (array) $paths : $paths;
+
+    foreach ($pathList as $key => $val) {
       if (is_int($key)) { // merge into current level
         $x = Matcher::_evalPath($node, $val, $context);
         if (is_scalar($x) || $x === null) {
@@ -384,6 +388,6 @@ class MatcherContext {
 
 class CssMatcherContext extends MatcherContext {
   function __construct($extractor = null) {
-    parent::__construct($extractor, array(), 'Symfony\Component\CssSelector\CssSelector::toXpath');
+    parent::__construct($extractor, array(), array(new \Symfony\Component\CssSelector\CssSelectorConverter, 'toXPath'));
   }
 }

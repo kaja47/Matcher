@@ -13,14 +13,15 @@
 	],
 	"minimum-stability": "stable",
 	"require": {
-		"php": ">=5.3.0"
+		"php": ">=7.1"
 	},
 	"suggest": {
 		"symfony/css-selector": "Allows CSS selectors."
 	},
 	"require-dev": {
-		"nette/tester": "~1.1",
-		"masterminds/html5": "2.*"
+		"nette/tester": "^2.3",
+		"masterminds/html5": "2.*",
+		"symfony/css-selector": "^4.4 || ^5.4 || ^6.4 || ^7.0 || ^8.0"
 	},
 	"autoload": {
 		"psr-4": {
